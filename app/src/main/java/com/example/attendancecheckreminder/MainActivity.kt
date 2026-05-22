@@ -137,14 +137,12 @@ class MainActivity : Activity() {
         content.addSection("저장 및 알람")
         content.addButton("저장") {
             repository.save(settings)
-            Toast.makeText(this, "설정을 저장했습니다.", Toast.LENGTH_SHORT).show()
+            AlarmScheduler(this).rescheduleAll(settings)
+            Toast.makeText(this, "설정을 저장하고 알람을 등록했습니다.", Toast.LENGTH_SHORT).show()
             refreshUi()
         }
-        content.addButton("알람 다시 등록") {
-            repository.save(settings)
-            AlarmScheduler(this).rescheduleAll(settings)
-            Toast.makeText(this, "오전/저녁 알람을 다시 등록했습니다.", Toast.LENGTH_SHORT).show()
-            refreshUi()
+        content.addButton("초기화") {
+            confirmReset()
         }
 
         content.addSection("권한 안내")
@@ -253,6 +251,21 @@ class MainActivity : Activity() {
         } else {
             Toast.makeText(this, "이 Android 버전에서는 알림 권한이 자동 허용됩니다.", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun confirmReset() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle("설정 초기화")
+            .setMessage("모든 설정을 기본값으로 되돌리고 등록된 알람을 취소할까요?")
+            .setPositiveButton("초기화") { _, _ ->
+                settings = AppSettings()
+                repository.save(settings)
+                AlarmScheduler(this).cancelAll()
+                Toast.makeText(this, "설정을 초기화했습니다.", Toast.LENGTH_SHORT).show()
+                refreshUi()
+            }
+            .setNegativeButton("취소", null)
+            .show()
     }
 
     private fun LinearLayout.addTitle(textValue: String) {
