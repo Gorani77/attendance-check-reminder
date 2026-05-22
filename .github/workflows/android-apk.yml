@@ -5,6 +5,9 @@ on:
     branches: ["**"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,8 +33,24 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug
 
+      - name: Prepare APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk attendance-check-reminder-debug.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: attendance-check-reminder-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: attendance-check-reminder-debug.apk
+
+      - name: Publish latest debug release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete debug-latest --yes --cleanup-tag || true
+          git tag -f debug-latest
+          git push origin debug-latest --force
+          gh release create debug-latest attendance-check-reminder-debug.apk \
+            --title "Latest debug APK" \
+            --notes "Latest debug APK built from commit $GITHUB_SHA." \
+            --prerelease

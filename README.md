@@ -2,6 +2,19 @@
 
 Android Kotlin 네이티브 앱입니다. 사용자가 지정한 기간, 요일, 예외일 조건에 따라 하루 2번 대상 앱 실행 여부를 검사하고, 조건에 맞는데 실행 기록이 없으면 알람 성격의 강한 알림을 표시합니다.
 
+## APK 다운로드
+
+[최신 APK 다운로드](https://github.com/Gorani77/attendance-check-reminder/releases/download/debug-latest/attendance-check-reminder-debug.apk)
+
+GitHub Actions가 `main` 브랜치에 push될 때마다 debug APK를 빌드하고 `debug-latest` 릴리즈에 업로드합니다.
+
+## 앱 화면
+
+<p>
+  <img src="docs/images/app-main-top.jpg" width="300" alt="출석체크 알리미 설정 화면 상단" />
+  <img src="docs/images/app-main-bottom.jpg" width="300" alt="출석체크 알리미 설정 화면 하단" />
+</p>
+
 ## 전체 동작 흐름
 
 1. 사용자가 감시할 앱, 오전/저녁 검사 시간, 실행 기간, 실행 요일, 예외 실행일, 예외 미실행일을 설정합니다.
@@ -46,7 +59,7 @@ app/build/outputs/apk/debug/app-debug.apk
 
 ## GitHub Actions로 APK 자동 빌드
 
-`.github/workflows/android-apk.yml`이 포함되어 있습니다. GitHub에 push하면 Ubuntu runner에서 JDK와 Android SDK를 준비하고 debug APK를 빌드한 뒤 artifact로 업로드합니다.
+`.github/workflows/android-apk.yml`이 포함되어 있습니다. GitHub에 push하면 Ubuntu runner에서 JDK와 Android SDK를 준비하고 debug APK를 빌드한 뒤 Actions artifact와 GitHub Release에 업로드합니다.
 
 ## Android 버전별 주의사항
 
