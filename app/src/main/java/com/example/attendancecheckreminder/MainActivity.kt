@@ -22,6 +22,7 @@ import android.widget.TextView
 import android.widget.Toast
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -145,6 +146,7 @@ class MainActivity : Activity() {
 
         content.addSection("저장 및 알람")
         content.addButton("저장") {
+            settings = settings.copy(savedAt = LocalDateTime.now())
             repository.save(settings)
             AlarmScheduler(this).rescheduleAll(settings)
             Toast.makeText(this, "설정을 저장하고 알람을 등록했습니다.", Toast.LENGTH_SHORT).show()
@@ -221,6 +223,7 @@ class MainActivity : Activity() {
             사용 기록 접근 권한: $usageAccess
             알림 권한: $notification
             정확한 알람 권한: $exactAlarm
+            설정 저장 시각: ${settings.savedAt?.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")) ?: "저장 안 됨"}
         """.trimIndent()
     }
 

@@ -21,10 +21,11 @@ class CheckAppUsageReceiver : BroadcastReceiver() {
         val today = LocalDate.now()
 
         if (DateRuleChecker.shouldRun(today, settings) && settings.targetPackage.isNotBlank()) {
-            val rangeStart = when (type) {
+            val ruleStart = when (type) {
                 CheckType.MORNING -> today.atStartOfDay()
                 CheckType.EVENING -> LocalDateTime.of(today, LocalTime.of(17, 50))
             }
+            val rangeStart = listOfNotNull(ruleStart, settings.savedAt).maxOrNull() ?: ruleStart
             val now = LocalDateTime.now()
             val zone = ZoneId.systemDefault()
             val opened = UsageStatsHelper(context).wasAppOpened(

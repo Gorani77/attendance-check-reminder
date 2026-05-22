@@ -3,6 +3,7 @@ package com.example.attendancecheckreminder
 import android.content.Context
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 
 class SettingsRepository(context: Context) {
@@ -21,20 +22,29 @@ class SettingsRepository(context: Context) {
                 .mapNotNull { runCatching { DayOfWeek.valueOf(it) }.getOrNull() }
                 .toSet(),
             includeDates = prefs.getStringSet(KEY_INCLUDE_DATES, emptySet()).orEmpty().toLocalDateSet(),
-            excludeDates = prefs.getStringSet(KEY_EXCLUDE_DATES, emptySet()).orEmpty().toLocalDateSet()
+            excludeDates = prefs.getStringSet(KEY_EXCLUDE_DATES, emptySet()).orEmpty().toLocalDateSet(),
+            savedAt = prefs.getString(KEY_SAVED_AT, null)?.let {
+                runCatching { LocalDateTime.parse(it) }.getOrNull()
+            }
         )
     }
 
-    fun save(settings: AppSettings) {
+    fun save(settings: AppSettings, updateSavedAt: Boolean = false) {
+        val settingsToSave = if (updateSavedAt) {
+            settings.copy(savedAt = LocalDateTime.now())
+        } else {
+            settings
+        }
         prefs.edit()
-            .putString(KEY_TARGET_PACKAGE, settings.targetPackage)
-            .putString(KEY_MORNING_TIME, settings.morningTime.toString())
-            .putString(KEY_EVENING_TIME, settings.eveningTime.toString())
-            .putString(KEY_START_DATE, settings.startDate.toString())
-            .putString(KEY_END_DATE, settings.endDate.toString())
-            .putStringSet(KEY_ENABLED_DAYS, settings.enabledDays.map { it.name }.toSet())
-            .putStringSet(KEY_INCLUDE_DATES, settings.includeDates.map { it.toString() }.toSet())
-            .putStringSet(KEY_EXCLUDE_DATES, settings.excludeDates.map { it.toString() }.toSet())
+            .putString(KEY_TARGET_PACKAGE, settingsToSave.targetPackage)
+            .putString(KEY_MORNING_TIME, settingsToSave.morningTime.toString())
+            .putString(KEY_EVENING_TIME, settingsToSave.eveningTime.toString())
+            .putString(KEY_START_DATE, settingsToSave.startDate.toString())
+            .putString(KEY_END_DATE, settingsToSave.endDate.toString())
+            .putStringSet(KEY_ENABLED_DAYS, settingsToSave.enabledDays.map { it.name }.toSet())
+            .putStringSet(KEY_INCLUDE_DATES, settingsToSave.includeDates.map { it.toString() }.toSet())
+            .putStringSet(KEY_EXCLUDE_DATES, settingsToSave.excludeDates.map { it.toString() }.toSet())
+            .putString(KEY_SAVED_AT, settingsToSave.savedAt?.toString())
             .apply()
     }
 
@@ -50,5 +60,6 @@ class SettingsRepository(context: Context) {
         const val KEY_ENABLED_DAYS = "enabledDays"
         const val KEY_INCLUDE_DATES = "includeDates"
         const val KEY_EXCLUDE_DATES = "excludeDates"
+        const val KEY_SAVED_AT = "savedAt"
     }
 }
