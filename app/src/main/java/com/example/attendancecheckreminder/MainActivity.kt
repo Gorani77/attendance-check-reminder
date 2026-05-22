@@ -2,6 +2,7 @@ package com.example.attendancecheckreminder
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.AlarmManager
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
@@ -45,6 +46,14 @@ class MainActivity : Activity() {
         NotificationHelper(this).createChannel()
         buildUi()
         refreshUi()
+        showStartupPermissionGuideIfNeeded()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::summaryText.isInitialized) {
+            refreshSummaryOnly()
+        }
     }
 
     private fun buildUi() {
@@ -251,6 +260,64 @@ class MainActivity : Activity() {
         } else {
             Toast.makeText(this, "이 Android 버전에서는 알림 권한이 자동 허용됩니다.", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun showStartupPermissionGuideIfNeeded() {
+        val missingPermissions = buildList {
+            if (!UsageStatsHelper(this@MainActivity).hasUsageAccess()) {
+                add("사용 기록 접근 권한")
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                add("알림 권한")
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                !getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+            ) {
+                add("정확한 알람 권한")
+            }
+        }
+        if (missingPermissions.isEmpty()) return
+
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(32, 12, 32, 0)
+        }
+        container.addView(TextView(this).apply {
+            text = "앱이 정상적으로 검사하고 알림을 울리려면 아래 권한이 필요합니다.\n\n" +
+                missingPermissions.joinToString("\n") { "- $it" }
+            textSize = 15f
+            setPadding(0, 0, 0, 16)
+        })
+
+        if (!UsageStatsHelper(this).hasUsageAccess()) {
+            container.addButton("사용 기록 접근 권한 설정") {
+                startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            container.addButton("알림 권한 요청") {
+                requestNotificationPermission()
+            }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            !getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+        ) {
+            container.addButton("정확한 알람 권한 설정") {
+                startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                    data = Uri.parse("package:$packageName")
+                })
+            }
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("권한 설정 필요")
+            .setView(container)
+            .setNegativeButton("나중에", null)
+            .show()
     }
 
     private fun confirmReset() {
