@@ -30,7 +30,7 @@ object AppPicker {
         }
         val searchInput = EditText(context).apply {
             hint = "앱 이름 또는 패키지명 검색"
-            singleLine = true
+            setSingleLine(true)
         }
         val listView = ListView(context).apply {
             layoutParams = LinearLayout.LayoutParams(
