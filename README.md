@@ -2,11 +2,14 @@
 
 출석체크 여부를 확인하고 알려주는 앱입니다. 사용자가 지정한 기간, 요일, 예외일 조건에 따라 하루 2번 대상 앱 실행 여부를 검사하고, 조건에 맞는데 실행 기록이 없으면 알림을 표시합니다.
 
+오전 알림 : 00시부터 지정한 오전 시간까지 출석체크 앱을 한번도 실행하지 않았다면 알림을 표시합니다.
+
+저녁 알림 : 17시 50분부터 지정한 저녁 시간까지 출석체크 앱을 한번도 실행하지 않았다면 알림을 표시합니다.
+
 ## APK 다운로드
 
 [최신 APK 다운로드](https://github.com/Gorani77/attendance-check-reminder/releases/download/debug-latest/attendance-check-reminder-debug.apk)
 
-GitHub Actions가 `main` 브랜치에 push될 때마다 debug APK를 빌드하고 `debug-latest` 릴리즈에 업로드합니다.
 
 ## 앱 설치 방법
 
