@@ -40,4 +40,5 @@
 <p>
   <img src="docs/images/app-main-top.jpg" width="300" alt="출석체크 알리미 설정 화면 상단" />
   <img src="docs/images/app-main-bottom.jpg" width="300" alt="출석체크 알리미 설정 화면 하단" />
+  <img src="docs/images/app-notification-lockscreen.jpg" width="300" alt="출석체크 알리미 잠금화면 알림 화면" />
 </p>
